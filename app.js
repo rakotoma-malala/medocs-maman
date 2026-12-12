@@ -16,14 +16,28 @@ function jour(cle) {
 }
 
 async function sauver(cle, donnees) {
+  let ok = true;
   try {
     erreur = '';
     // On garde aussi les heures finales : le Raccourci des alarmes les lit directement.
     await enregistrer(cle, { ...donnees, heures: heuresDuJour(donnees) });
   } catch (e) {
-    erreur = `${e.message}. C'est bien enregistré sur ce téléphone, on réessaiera.`;
+    ok = false;
+    erreur = `${e.message}. C'est bien enregistré sur ce téléphone, mais les alarmes n'ont pas pu être mises à jour : réessayer avec le bouton.`;
   }
   afficher();
+  return ok;
+}
+
+// Lance le Raccourci iPhone qui crée les alarmes dans Horloge.
+const lienRaccourci = () => `shortcuts://run-shortcut?name=${encodeURIComponent(CONFIG.nomRaccourci)}`;
+const lancerAlarmes = () => { location.href = lienRaccourci(); };
+
+// Enregistre, puis met à jour les alarmes si les heures d'aujourd'hui ont changé.
+// Sur iPhone, un champ d'heure ne déclenche "change" qu'à la fermeture de la roue.
+async function sauverEtAlarmes(cle, donnees) {
+  const ok = await sauver(cle, donnees);
+  if (ok && cle === aujourdhui()) lancerAlarmes();
 }
 
 const echap = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -63,7 +77,7 @@ function vueJour() {
     <label class="interrupteur"><input type="checkbox" id="radio" ${j.radio ? 'checked' : ''}> Jour de radio</label>
     ${action}
     <ol class="etapes">${radioLigne}${lignes}</ol>
-    <a class="gros secondaire" href="shortcuts://run-shortcut?name=${encodeURIComponent(CONFIG.nomRaccourci)}">Mettre à jour les alarmes</a>`;
+    <a class="gros secondaire" href="${lienRaccourci()}">Mettre à jour les alarmes</a>`;
 }
 
 function formulaireRadio(cle, j) {
@@ -162,7 +176,7 @@ document.querySelector('.onglets').addEventListener('click', (e) => {
 
 ecran.addEventListener('click', (e) => {
   const cle = aujourdhui();
-  if (e.target.id === 'fini') return sauver(cle, { ...jour(cle), repas: heureActuelle() });
+  if (e.target.id === 'fini') return sauverEtAlarmes(cle, { ...jour(cle), repas: heureActuelle() });
   const coche = e.target.closest('[data-coche]');
   if (coche) {
     const j = jour(cle);
@@ -177,10 +191,11 @@ ecran.addEventListener('click', (e) => {
 
 ecran.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.id === 'radio') return sauver(aujourdhui(), { ...jour(aujourdhui()), radio: t.checked });
-  if (t.dataset.radio) return sauver(t.dataset.radio, { ...jour(t.dataset.radio), radio: t.checked });
-  if (t.dataset.champ) return sauver(t.dataset.jour, { ...jour(t.dataset.jour), [t.dataset.champ]: t.value });
+  if (t.id === 'radio') return sauverEtAlarmes(aujourdhui(), { ...jour(aujourdhui()), radio: t.checked });
+  if (t.dataset.radio) return sauverEtAlarmes(t.dataset.radio, { ...jour(t.dataset.radio), radio: t.checked });
+  if (t.dataset.champ) return sauverEtAlarmes(t.dataset.jour, { ...jour(t.dataset.jour), [t.dataset.champ]: t.value });
 });
+
 
 async function rafraichir() {
   // Ne pas redessiner pendant une saisie.
