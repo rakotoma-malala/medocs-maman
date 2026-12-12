@@ -27,7 +27,8 @@ async function rpc(nom, params) {
     method: 'POST',
     headers: {
       apikey: CONFIG.supabaseCle,
-      Authorization: `Bearer ${CONFIG.supabaseCle}`,
+      // Les anciennes clés "anon" (JWT, commencent par "eyJ") demandent aussi cet en-tête.
+      ...(CONFIG.supabaseCle.startsWith('eyJ') ? { Authorization: `Bearer ${CONFIG.supabaseCle}` } : {}),
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(params),
