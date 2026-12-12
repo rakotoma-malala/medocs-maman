@@ -29,3 +29,19 @@ $$;
 
 grant execute on function lire_jours(text) to anon;
 grant execute on function ecrire_jour(text, text, jsonb) to anon;
+
+-- Pour le Raccourci iPhone : une alarme par ligne, "HH:MM Nom", pour le jour demandé.
+create or replace function alarmes_du_jour(k text, j text)
+returns text
+language sql security definer set search_path = public as $$
+  select coalesce(string_agg(h.heure || ' ' || h.nom, E'\n' order by h.heure), '')
+  from jours,
+  lateral (values
+    (donnees->'heures'->>'radio', 'Radiothérapie'),
+    (donnees->'heures'->>'zophren', 'Zophren'),
+    (donnees->'heures'->>'temodal', 'Temodal'),
+    (donnees->'heures'->>'remanger', 'Peut remanger')
+  ) as h(heure, nom)
+  where famille = k and jour = j and length(k) >= 30 and coalesce(h.heure, '') <> '';
+$$;
+grant execute on function alarmes_du_jour(text, text) to anon;

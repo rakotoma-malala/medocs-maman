@@ -18,7 +18,8 @@ function jour(cle) {
 async function sauver(cle, donnees) {
   try {
     erreur = '';
-    await enregistrer(cle, donnees);
+    // On garde aussi les heures finales : le Raccourci des alarmes les lit directement.
+    await enregistrer(cle, { ...donnees, heures: heuresDuJour(donnees) });
   } catch (e) {
     erreur = `${e.message}. C'est bien enregistré sur ce téléphone, on réessaiera.`;
   }
@@ -115,7 +116,7 @@ async function copierSemainePrecedente(lundiCle) {
     const copie = { ...cible };
     for (const c of champs) if (c in source) copie[c] = source[c];
     if (!copie.radio) delete copie.repas; // le repas des jours sans radio se saisit le jour même
-    await enregistrer(cleJour(d), copie);
+    await enregistrer(cleJour(d), { ...copie, heures: heuresDuJour(copie) });
   }
   afficher();
 }
