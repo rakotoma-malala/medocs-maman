@@ -3,10 +3,23 @@ import { CONFIG } from './config.js';
 
 const LOCAL = 'medocs-jours';
 
+// Change de famille : les données locales appartenaient à l'ancienne clé, on les oublie.
+export function changerCle(k) {
+  if (localStorage.getItem('medocs-cle') === k) return;
+  localStorage.setItem('medocs-cle', k);
+  localStorage.removeItem(LOCAL);
+}
+
+// Accepte un lien complet (…#k=XXXX) ou la clé seule.
+export function extraireCle(texte) {
+  const m = String(texte).match(/k=([\w-]{30,})/) || String(texte).trim().match(/^([\w-]{30,})$/);
+  return m ? m[1] : null;
+}
+
 export function cleFamille() {
   const m = location.hash.match(/k=([\w-]+)/);
   if (m) {
-    localStorage.setItem('medocs-cle', m[1]);
+    changerCle(m[1]);
     return m[1];
   }
   let k = localStorage.getItem('medocs-cle');

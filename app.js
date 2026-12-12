@@ -1,5 +1,5 @@
 import { ETAPES, heuresDuJour, cleJour, estJourRadioParDefaut, prisesEnRetard } from './horaires.js';
-import { jours, chargerDistant, enregistrer, cleFamille } from './stockage.js';
+import { jours, chargerDistant, enregistrer, cleFamille, changerCle, extraireCle } from './stockage.js';
 import { CONFIG } from './config.js';
 
 const ecran = document.getElementById('ecran');
@@ -156,7 +156,11 @@ function vuePartage() {
     <p class="aide">${synchro}</p>
     <p class="aide">Ouvrir ce lien sur l'autre iPhone, puis « Ajouter à l'écran d'accueil ». Ne le donner à personne d'autre.</p>
     <textarea readonly class="lien">${echap(lien)}</textarea>
-    <button class="gros secondaire" id="copierLien">Copier le lien</button>`;
+    <button class="gros secondaire" id="copierLien">Copier le lien</button>
+    <h2 class="sous-titre">Rejoindre un autre téléphone</h2>
+    <p class="aide">Si on t'a envoyé un lien, colle-le ici. Les données de ce téléphone seront remplacées par celles du lien.</p>
+    <textarea class="lien" id="lienRecu" placeholder="Coller le lien reçu ici"></textarea>
+    <button class="gros" id="rejoindre">Utiliser ce lien</button>`;
 }
 
 // ---------- Rendu et événements ----------
@@ -187,6 +191,13 @@ ecran.addEventListener('click', (e) => {
   const cop = e.target.closest('[data-copier]');
   if (cop) return copierSemainePrecedente(cop.dataset.copier);
   if (e.target.id === 'copierLien') navigator.clipboard?.writeText(document.querySelector('.lien').value);
+  if (e.target.id === 'rejoindre') {
+    const k = extraireCle(document.getElementById('lienRecu').value);
+    if (!k) { erreur = "Ce lien n'est pas reconnu. Copier le lien complet depuis l'onglet Partage de l'autre téléphone."; return afficher(); }
+    changerCle(k);
+    onglet = 'jour';
+    return rafraichir();
+  }
 });
 
 ecran.addEventListener('change', (e) => {

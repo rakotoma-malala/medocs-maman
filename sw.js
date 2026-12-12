@@ -1,5 +1,5 @@
 // Garde l'appli utilisable sans réseau. Changer VERSION à chaque mise en ligne.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const FICHIERS = ['./', 'index.html', 'style.css', 'app.js', 'horaires.js', 'regles.js', 'stockage.js', 'config.js', 'icone.png', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FICHIERS))));
 self.addEventListener('activate', (e) => e.waitUntil(
