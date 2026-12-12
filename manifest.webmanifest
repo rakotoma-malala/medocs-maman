@@ -1,0 +1,10 @@
+{
+  "name": "Médocs",
+  "short_name": "Médocs",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
+  "lang": "fr",
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png" }]
+}
