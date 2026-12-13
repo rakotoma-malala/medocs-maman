@@ -2,7 +2,7 @@
 
 Une petite appli web pour suivre les horaires de Zophren et de Temodal, à installer sur l'iPhone (Safari, puis Partager, puis « Sur l'écran d'accueil »).
 
-- `regles.js` : **tous les délais** (2h30, 3h, 2h, les jours de radio, l'alerte à 30 min). On ne modifie que ce fichier si l'ordonnance change.
+- `regles.js` : **tous les délais** (2h, 2h30, 2h, les jours de radio, l'alerte à 30 min). On ne modifie que ce fichier si l'ordonnance change.
 - Jours sans radio : bouton « Elle a fini de manger », puis tout est calculé.
 - Jours de radio : rien n'est calculé, tout se recopie à la main depuis la feuille de l'hôpital (écran Semaine).
 
